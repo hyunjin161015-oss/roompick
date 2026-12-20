@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>ROOM PICK 공간별 추천템</title>
+<style>
+:root {
+  --ground: #F7F5F0;
+  --card: #FFFFFF;
+  --fill: #EFECE5;
+  --text: #141414;
+  --quiet: #6B6760;
+  --faint: #9E9A93;
+  --key: #141414;
+  --on-key: #F7F5F0;
+  --line: #E1DCD2;
+  --danger: #B3261E;
+  --danger-bg: #F9E7E4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #141414;
+    --card: #1E1D1B;
+    --fill: #2B2926;
+    --text: #F7F5F0;
+    --quiet: #B6B1A8;
+    --faint: #8E8A82;
+    --key: #F7F5F0;
+    --on-key: #141414;
+    --line: #3A3733;
+    --danger: #FF8A80;
+    --danger-bg: #3B211E;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  line-height: 1.5;
+}
+img { max-width: 100%; }
+a { color: inherit; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 0 calc(40px + env(safe-area-inset-bottom)); }
+button { font: inherit; color: inherit; }
+
+.glyph { display: inline-block; vertical-align: middle; flex: none; }
+
+/* header */
+.masthead { padding: 26px 18px 12px; }
+.mh-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.wordmark { font-size: 26px; font-weight: 800; letter-spacing: .22em; line-height: 1.1; }
+.mh-kr { font-size: 13px; color: var(--quiet); letter-spacing: .08em; }
+.slogan {
+  margin: 10px 0 4px;
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.byline { margin: 0; font-size: 13px; color: var(--quiet); }
+
+/* tabs */
+.tabs {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; gap: 8px; align-items: center;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  padding: 10px 16px;
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
+  backdrop-filter: blur(10px);
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 14px;
+  border: 0; border-radius: 999px;
+  background: var(--fill); color: var(--text);
+  font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.tab:active, .chip:active, .datechip:active, .buy:active { transform: scale(.97); }
+.tab.is-on { background: var(--key); color: var(--on-key); }
+.catpic { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.tab.is-on .catpic { filter: brightness(0) invert(1); }
+@media (prefers-color-scheme: dark) { .tab.is-on .catpic { filter: none; } }
+
+.pricebar {
+  display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  padding: 2px 16px 10px; scrollbar-width: none;
+}
+.pricebar::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: 40px; padding: 0 14px;
+  border: 0; border-radius: 999px;
+  background: var(--fill); color: var(--quiet);
+  font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.chip.is-on { background: var(--text); color: var(--ground); }
+
+/* views */
+.view { padding: 6px 16px 8px; }
+.view-head { margin: 8px 0 14px; }
+.view-title { margin: 0 0 6px; font-family: Hahmlet, Pretendard, serif; font-size: 24px; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
+.view-desc { margin: 0; font-size: 13px; color: var(--quiet); }
+.view-note { margin: 4px 0 12px; font-size: 12px; color: var(--quiet); }
+
+/* date strip */
+.strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; min-width: 0; }
+.strip::-webkit-scrollbar { display: none; }
+.datechip {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 64px; min-height: 52px; padding: 6px 12px;
+  border: 0; border-radius: 16px; background: var(--card); color: var(--text); cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.datechip strong { font-size: 14px; font-weight: 700; line-height: 1.2; }
+.datechip span { font-size: 11px; color: var(--quiet); }
+.datechip.is-on { background: var(--key); color: var(--on-key); }
+.datechip.is-on span { color: var(--on-key); opacity: .75; }
+
+/* day article */
+.day { background: var(--card); border-radius: 20px; padding: 18px 16px 16px; margin: 0 0 16px; }
+.day-head { margin-bottom: 12px; }
+.day-kicker { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--quiet); letter-spacing: .04em; }
+.day-title { margin: 0 0 8px; font-family: Hahmlet, Pretendard, serif; font-size: 25px; line-height: 1.28; letter-spacing: -.015em; text-wrap: balance; }
+.day-hook { margin: 0 0 10px; font-size: 16px; font-weight: 600; line-height: 1.5; text-wrap: balance; }
+.day-summary { margin: 12px 0 4px; font-size: 14px; color: var(--quiet); }
+
+.space { margin: 0 auto 6px; max-width: 480px; }
+.space-frame {
+  position: relative; border-radius: 20px; overflow: hidden;
+  background: var(--fill);
+}
+.space-frame.is-fallback { aspect-ratio: 4 / 3; }
+.space-img { display: block; width: 100%; height: auto; }
+.space-fallback {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; text-align: center;
+  background: radial-gradient(120% 90% at 30% 20%, #ECE7DC 0%, #DDD6C8 55%, #CFC7B7 100%);
+  color: #5F5B54; font-size: 13px;
+}
+@media (prefers-color-scheme: dark) {
+  .space-fallback { background: radial-gradient(120% 90% at 30% 20%, #2E2C28 0%, #24221F 55%, #1B1A18 100%); color: #B6B1A8; }
+}
+.pins { position: absolute; inset: 0; }
+.pin {
+  position: absolute; width: 44px; height: 44px; padding: 0; border: 0; background: none;
+  transform: translate(-50%, -50%); display: grid; place-items: center; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pin span {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #141414; color: #F7F5F0; border: 2px solid #F7F5F0;
+  display: grid; place-items: center; font-size: 14px; font-weight: 800;
+  box-shadow: 0 2px 10px rgb(0 0 0 / .35);
+  transition: transform 140ms ease-out, background 140ms ease-out, color 140ms ease-out;
+}
+.pin:active span { transform: scale(.92); }
+.pin.is-on span { background: #FFFFFF; color: #141414; border-color: #141414; transform: scale(1.14); }
+.space figcaption { margin-top: 8px; font-size: 12px; color: var(--quiet); }
+
+.guide { margin: 14px 0 0; background: var(--fill); border-radius: 12px; padding: 4px 12px; }
+.guide summary { min-height: 44px; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--quiet); cursor: pointer; }
+.guide img { display: block; width: 100%; border-radius: 12px; margin: 4px 0 10px; }
+
+.day-notice { margin: 14px 0 0; padding-top: 12px; font-size: 11px; color: var(--quiet); line-height: 1.5; }
+
+/* product cards */
+.plist, .cards { display: grid; gap: 10px; }
+.cards { margin-bottom: 4px; }
+@media (min-width: 760px) {
+  .cards { grid-template-columns: 1fr 1fr; }
+  .plist { grid-template-columns: 1fr 1fr; }
+}
+.pcard {
+  position: relative; display: flex; gap: 12px; align-items: flex-start;
+  background: var(--card); border-radius: 20px; padding: 14px;
+  transition: box-shadow 160ms ease-out;
+}
+#days-pool .pcard, .spacegroup .pcard { background: var(--fill); }
+.pcard.is-peek { box-shadow: 0 0 0 2px var(--key); }
+.pcard.is-hide { display: none; }
+.pnum {
+  flex: none; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--key); color: var(--on-key);
+  display: grid; place-items: center; font-size: 14px; font-weight: 800;
+}
+.pthumb { flex: none; width: 62px; height: 62px; border-radius: 12px; object-fit: cover; background: var(--fill); }
+.pbody { min-width: 0; flex: 1 1 auto; }
+.ptags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.tag {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px;
+  border-radius: 999px; background: var(--fill); color: var(--quiet);
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+#days-pool .tag, .spacegroup .tag { background: var(--card); }
+.tag-red { color: var(--danger); background: var(--danger-bg) !important; }
+.pname { margin: 0 0 3px; font-size: 15px; font-weight: 700; line-height: 1.38; letter-spacing: -.005em; }
+.pmeta { margin: 0 0 4px; font-size: 12px; color: var(--quiet); line-height: 1.45; }
+.pmeta .rate { white-space: nowrap; }
+.pmeta .star { width: 12px; height: 12px; margin-right: 2px; vertical-align: -1px; }
+.pprice { margin: 2px 0 4px; line-height: 1.15; }
+.pprice strong { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.pprice .won { font-size: 13px; font-weight: 600; margin-left: 1px; }
+.pprice s { font-size: 12px; color: var(--quiet); margin-left: 4px; }
+.pprice .unknown { font-size: 15px; color: var(--quiet); font-weight: 600; }
+.preason { margin: 4px 0 8px; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+.preason span { font-weight: 700; color: var(--text); margin-right: 4px; }
+.pact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.buy {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 16px; border-radius: 999px;
+  background: var(--key); color: var(--on-key);
+  font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.buy.ghost { background: var(--fill); color: var(--text); }
+.buy.is-off { background: var(--fill); color: var(--quiet); cursor: default; }
+.buy-hint { font-size: 11px; color: var(--quiet); }
+.empty { margin: 10px 0; padding: 22px 16px; border-radius: 20px; background: var(--card); text-align: center; font-size: 13px; color: var(--quiet); }
+
+/* group / all view */
+.spacegroup { margin: 0 0 22px; }
+.group-title { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-family: Hahmlet, Pretendard, serif; font-size: 21px; }
+.group-title .catpic { width: 32px; height: 32px; }
+
+/* select */
+.selwrap { position: relative; display: inline-flex; margin: 10px 0 0; }
+.selwrap select {
+  appearance: none; -webkit-appearance: none;
+  min-height: 44px; padding: 0 40px 0 14px; border-radius: 12px; border: 0;
+  background: var(--fill); color: var(--text); font-size: 14px; font-weight: 600;
+}
+.selwrap select:focus-visible { outline: 2px solid var(--key); outline-offset: 1px; }
+.selwrap .selchev { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--quiet); }
+
+/* search */
+.searchbox { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 0 14px; min-height: 48px; background: var(--fill); border-radius: 14px; color: var(--quiet); }
+.searchbox:focus-within { box-shadow: 0 0 0 2px var(--key); }
+.searchbox input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 15px; outline: none; padding: 12px 0; }
+.searchbox input::placeholder { color: var(--faint); }
+
+/* policy / footer */
+.policy { margin: 22px 16px 0; padding: 18px 16px; border-radius: 20px; background: var(--card); }
+.policy-title { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.policy ul { margin: 0; padding: 0 0 0 16px; }
+.policy li { margin: 0 0 6px; font-size: 12px; color: var(--quiet); line-height: 1.55; }
+.policy a { text-decoration: underline; }
+.policy .foot { margin: 10px 0 0; font-size: 12px; color: var(--faint); letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="glyph-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.2l2.9 6.1 6.7.8-5 4.6 1.3 6.6L12 17l-5.9 3.3 1.3-6.6-5-4.6 6.7-.8z"/></symbol><symbol id="glyph-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></defs></svg>
+<div class="wrap">
+
+<header class="masthead">
+  <div class="mh-row">
+    <div class="wordmark">ROOM PICK</div>
+    <div class="mh-kr">오늘의 공간연구소</div>
+  </div>
+  <p class="slogan">이 공간, 그대로 구매하세요.</p>
+  <p class="byline">인테리어 실무 13년차 백실장이 공간에 맞게 고른 추천템 · 회원가입 없이 바로 열람</p>
+</header>
+
+<nav class="tabs" id="viewTabs" aria-label="공간·상품 분류">
+<button class="tab is-on" type="button" data-view="today">오늘의 인테리어</button><button class="tab" type="button" data-view="cat-침실"><img class="catpic" src="_platform/pictures/bed.png" alt="" width="28" height="28"><span>침실</span></button><button class="tab" type="button" data-view="cat-거실"><img class="catpic" src="_platform/pictures/sofa.png" alt="" width="28" height="28"><span>거실</span></button><button class="tab" type="button" data-view="cat-주방"><img class="catpic" src="_platform/pictures/cooking-pot.png" alt="" width="28" height="28"><span>주방</span></button><button class="tab" type="button" data-view="cat-욕실"><img class="catpic" src="_platform/pictures/bathtub.png" alt="" width="28" height="28"><span>욕실</span></button><button class="tab" type="button" data-view="cat-원룸"><img class="catpic" src="_platform/pictures/house.png" alt="" width="28" height="28"><span>원룸</span></button><button class="tab" type="button" data-view="cat-사무실"><img class="catpic" src="_platform/pictures/desk.png" alt="" width="28" height="28"><span>사무실</span></button><button class="tab" type="button" data-view="budget">가성비 추천템</button><button class="tab" type="button" data-view="week">이번 주 인기 공간</button><button class="tab" type="button" data-view="popular">인기 상품</button><button class="tab" type="button" data-view="recent">최근 등록 상품</button><button class="tab" type="button" data-view="all">공간별 전체</button><button class="tab" type="button" data-view="search"><svg class="glyph" aria-hidden="true" width="18" height="18"><use href="#glyph-search"></use></svg><span>검색</span></button>
+</nav>
+
+<div class="pricebar" id="priceFilter" role="group" aria-label="가격대 필터">
+  <button class="chip is-on" type="button" data-price="all">전체 가격대</button>
+  <button class="chip" type="button" data-price="가성비형">가성비형 · 10만 원 이하</button>
+  <button class="chip" type="button" data-price="실속형">실속형 · 30만 원 이하</button>
+  <button class="chip" type="button" data-price="프리미엄형">프리미엄형 · 50만 원 이상</button>
+</div>
+
+<main id="app">
+
+  <section id="view-days" class="view">
+    <header class="view-head" id="weekHead" hidden>
+      <h2 class="view-title">이번 주 인기 공간</h2>
+      <p class="view-desc" id="weekDesc">최근 7일 사이에 올라온 공간입니다.</p>
+    </header>
+    <div id="dateStrip" class="strip" aria-label="게시글 날짜 선택"><button class="datechip" type="button" data-goto-date="2026-12-20"><strong>12.20</strong><span>침실</span></button></div>
+    <p id="daysNote" class="view-note"></p>
+    <div id="days-pool">
+<article class="day" id="day-2026-12-20" data-date="2026-12-20" data-day="1" data-space="침실">
+  <header class="day-head">
+    <p class="day-kicker">DAY 01 · 2026.12.20 (일) · 침실</p>
+    <h2 class="day-title">조명 끄고 켜는 순간 호텔이 되는 겨울 침실</h2>
+    <p class="day-hook">“겨울 침실이 호텔처럼 안 따뜻한 건, 이불 탓이 아닙니다.”</p>
+    
+  </header>
+  <figure class="space">
+    <div class="space-frame"><img class="space-img" src="assets/day01/hero.webp" alt="조명 끄고 켜는 순간 호텔이 되는 겨울 침실 공간 이미지" loading="lazy"><div class="pins"><button class="pin" type="button" data-key="d1p1" style="left:30.0%;top:80.0%" aria-label="1번 상품으로 이동"><span>1</span></button><button class="pin" type="button" data-key="d1p2" style="left:38.0%;top:66.0%" aria-label="2번 상품으로 이동"><span>2</span></button><button class="pin" type="button" data-key="d1p3" style="left:92.0%;top:58.0%" aria-label="3번 상품으로 이동"><span>3</span></button><button class="pin" type="button" data-key="d1p4" style="left:61.0%;top:49.0%" aria-label="4번 상품으로 이동"><span>4</span></button><button class="pin" type="button" data-key="d1p5" style="left:37.0%;top:46.0%" aria-label="5번 상품으로 이동"><span>5</span></button><button class="pin" type="button" data-key="d1p6" style="left:19.0%;top:38.0%" aria-label="6번 상품으로 이동"><span>6</span></button><button class="pin" type="button" data-key="d1p7" style="left:73.0%;top:86.0%" aria-label="7번 상품으로 이동"><span>7</span></button><button class="pin" type="button" data-key="d1p8" style="left:81.0%;top:48.0%" aria-label="8번 상품으로 이동"><span>8</span></button></div></div>
+    <figcaption>공간 이미지의 번호를 누르면 아래 상품으로 이동합니다. · AI 연출 이미지가 포함될 수 있습니다.</figcaption>
+  </figure>
+  <p class="day-summary">천장 조명을 끄고 스탠드·협탁·헤드보드 줄조명으로 낮게 빛을 두면 침실이 호텔처럼 보입니다. 8개 상품 모두 2026-12-20 쿠팡 판매 페이지에서 확인한 가격과 옵션으로, 번호 순서대로 아래에 정리했습니다.</p>
+  <div class="plist"><article class="pcard" data-key="d1p1" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="실속형" data-pin="1" data-stock="in_stock" data-price="229000" data-search="퍼리든 엔클라 led 3단 서랍 침대 프레임 단품 방문설치 퍼리든 색상 오크 / 사이즈 퀸(q) · q(1540 x 2155 x 1000 mm) · 헤드 있음 · 상판높이 240mm · 매트리스 별도구매 · 방문설치 호텔식 무드의 중심이 되는 오크 원목 톤 프레임. 헤드보드 led 조명 + 3단 서랍 수납으로 조명·수납 두 가지를 한 번에 해결. 상품평 2,017개, &#x27;1,000명 이상 만족&#x27; 표시. 침실, 실속형 침실 실속형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">1</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">실속형</span></div>
+    <h3 class="pname">퍼리든 엔클라 LED 3단 서랍 침대 프레임 단품 방문설치</h3>
+    <p class="pmeta">퍼리든 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (2,017)</span> · 색상 오크 / 사이즈 퀸(Q) · Q(1540 x 2155 x 1000 mm) · 헤드 있음 · 상판높이 240mm · 매트리스 별도구매 · 방문설치 · 가격 확인 2026-12-20 08:08 KST</p>
+    <p class="pprice"><strong>229,000</strong><span class="won">원</span> <s>389,000원</s></p>
+    <p class="preason"><span>백실장</span> 호텔식 무드의 중심이 되는 오크 원목 톤 프레임. 헤드보드 LED 조명 + 3단 서랍 수납으로 조명·수납 두 가지를 한 번에 해결. 상품평 2,017개, &#x27;1,000명 이상 만족&#x27; 표시.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDraf2sMK" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p2" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="2" data-stock="in_stock" data-price="47900" data-search="라뽐므 노르빅 호텔식 차렵이불 세트 라뽐므 색상 어반화이트 / q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">2</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라뽐므 노르빅 호텔식 차렵이불 세트</h3>
+    <p class="pmeta">라뽐므 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (14,352)</span> · 색상 어반화이트 / Q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 · 가격 확인 2026-12-20 08:08 KST</p>
+    <p class="pprice"><strong>47,900</strong><span class="won">원</span> <s>176,100원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDwAGsbpQ" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p3" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="3" data-stock="in_stock" data-price="6000" data-search="루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 kgp-003 루아즈 kgp-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · usb 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">3</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 KGP-003</h3>
+    <p class="pmeta">루아즈 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,980)</span> · KGP-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · USB 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>6,000</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDzjNcSAe" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p4" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="4" data-stock="in_stock" data-price="9900" data-search="블레오 리모컨 침대 헤드 히든 간접 줄 조명 블레오 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">4</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">블레오 리모컨 침대 헤드 히든 간접 줄 조명</h3>
+    <p class="pmeta">블레오 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (258)</span> · 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>9,900</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCCy3dCa4a" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p5" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="5" data-stock="in_stock" data-price="24990" data-search="코멧 무드 플로어 인테리어 장스탠드 + led전구 세트 코멧 화이트 / 전구색 led 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8w led 포함 · kc 인증 ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000k 간접광을 만든다. 요금 부담 없는 2.5만 원대. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">5</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">코멧 무드 플로어 인테리어 장스탠드 + LED전구 세트</h3>
+    <p class="pmeta">코멧 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,954)</span> · 화이트 / 전구색 LED 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8W LED 포함 · KC 인증 · 가격 확인 2026-12-20 08:06 KST</p>
+    <p class="pprice"><strong>24,990</strong><span class="won">원</span> <s>38,000원</s></p>
+    <p class="preason"><span>백실장</span> ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000K 간접광을 만든다. 요금 부담 없는 2.5만 원대.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDCeO8tX2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p6" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="6" data-stock="in_stock" data-price="6800" data-search="라멜리 차광률99.9% 붙이는 암막커튼 무타공 라멜리 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">6</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라멜리 차광률99.9% 붙이는 암막커튼 무타공</h3>
+    <p class="pmeta">라멜리 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (2,038)</span> · 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>6,800</strong><span class="won">원</span> <s>24,900원</s></p>
+    <p class="preason"><span>백실장</span> 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDFfaNnj2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p7" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="7" data-stock="in_stock" data-price="13500" data-search="인룸 플레인 소프트 러그 인룸 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">7</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">인룸 플레인 소프트 러그</h3>
+    <p class="pmeta">인룸 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (31,522)</span> · 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>13,500</strong><span class="won">원</span> <s>20,000원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDH2gSw4y" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p8" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="프리미엄형" data-pin="8" data-stock="in_stock" data-price="768000" data-search="쏠앤까사 스텔라 고무나무 원목 평상형 조명 호텔형 침대프레임 ss q/k lk 쏠앤까사 사이즈 퀸 / 색상 2. 협탁 1개 포함 (프레임만 옵션은 599,000원 표시) · 고무나무 원목(월넛도장) · 갤럭시 패브릭 · 센서 조명 · usb포트 · 무선충전 · 2150 × 1630mm(퀸) 호텔 스위트룸 톤의 고무나무 원목 평상형 프레임. 헤드 센서 조명·usb 포트·무선충전 내장. 더 넓은 침실(신혼·입주)용 업그레이드 옵션. 침실, 프리미엄형 침실 프리미엄형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">8</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">프리미엄형</span></div>
+    <h3 class="pname">쏠앤까사 스텔라 고무나무 원목 평상형 조명 호텔형 침대프레임 SS Q/K LK</h3>
+    <p class="pmeta">쏠앤까사 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (99)</span> · 사이즈 퀸 / 색상 2. 협탁 1개 포함 (프레임만 옵션은 599,000원 표시) · 고무나무 원목(월넛도장) · 갤럭시 패브릭 · 센서 조명 · USB포트 · 무선충전 · 2150 × 1630mm(퀸) · 가격 확인 2026-12-20 08:09 KST</p>
+    <p class="pprice"><strong>768,000</strong><span class="won">원</span> <s>2,046,000원</s></p>
+    <p class="preason"><span>백실장</span> 호텔 스위트룸 톤의 고무나무 원목 평상형 프레임. 헤드 센서 조명·USB 포트·무선충전 내장. 더 넓은 침실(신혼·입주)용 업그레이드 옵션.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDKYBJRkq" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article></div>
+  <details class="guide"><summary>상품 번호 안내 이미지 보기</summary><img src="assets/day01/guide.webp" alt="조명 끄고 켜는 순간 호텔이 되는 겨울 침실 상품 번호 안내 이미지" loading="lazy"></details>
+  <p class="day-notice">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</article>
+    </div>
+    <p id="daysEmpty" class="empty" hidden>이 조건에 맞는 공간 콘텐츠가 아직 없습니다.</p>
+  </section>
+
+  <section id="view-budget" class="view" hidden>
+    <header class="view-head">
+      <h2 class="view-title">가성비 추천템</h2>
+      <p class="view-desc">10만 원 이하·가성비 중심으로 백실장이 고른 상품. 품절 상품은 빠집니다.</p>
+    </header>
+    <div class="cards"><article class="pcard" data-key="d1p3" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="3" data-stock="in_stock" data-price="6000" data-search="루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 kgp-003 루아즈 kgp-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · usb 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">3</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 KGP-003</h3>
+    <p class="pmeta">루아즈 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,980)</span> · KGP-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · USB 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>6,000</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDzjNcSAe" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p6" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="6" data-stock="in_stock" data-price="6800" data-search="라멜리 차광률99.9% 붙이는 암막커튼 무타공 라멜리 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">6</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라멜리 차광률99.9% 붙이는 암막커튼 무타공</h3>
+    <p class="pmeta">라멜리 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (2,038)</span> · 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>6,800</strong><span class="won">원</span> <s>24,900원</s></p>
+    <p class="preason"><span>백실장</span> 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDFfaNnj2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p4" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="4" data-stock="in_stock" data-price="9900" data-search="블레오 리모컨 침대 헤드 히든 간접 줄 조명 블레오 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">4</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">블레오 리모컨 침대 헤드 히든 간접 줄 조명</h3>
+    <p class="pmeta">블레오 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (258)</span> · 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>9,900</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCCy3dCa4a" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p7" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="7" data-stock="in_stock" data-price="13500" data-search="인룸 플레인 소프트 러그 인룸 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">7</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">인룸 플레인 소프트 러그</h3>
+    <p class="pmeta">인룸 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (31,522)</span> · 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>13,500</strong><span class="won">원</span> <s>20,000원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDH2gSw4y" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p5" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="5" data-stock="in_stock" data-price="24990" data-search="코멧 무드 플로어 인테리어 장스탠드 + led전구 세트 코멧 화이트 / 전구색 led 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8w led 포함 · kc 인증 ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000k 간접광을 만든다. 요금 부담 없는 2.5만 원대. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">5</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">코멧 무드 플로어 인테리어 장스탠드 + LED전구 세트</h3>
+    <p class="pmeta">코멧 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,954)</span> · 화이트 / 전구색 LED 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8W LED 포함 · KC 인증 · 가격 확인 2026-12-20 08:06 KST</p>
+    <p class="pprice"><strong>24,990</strong><span class="won">원</span> <s>38,000원</s></p>
+    <p class="preason"><span>백실장</span> ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000K 간접광을 만든다. 요금 부담 없는 2.5만 원대.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDCeO8tX2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p2" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="2" data-stock="in_stock" data-price="47900" data-search="라뽐므 노르빅 호텔식 차렵이불 세트 라뽐므 색상 어반화이트 / q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">2</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라뽐므 노르빅 호텔식 차렵이불 세트</h3>
+    <p class="pmeta">라뽐므 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (14,352)</span> · 색상 어반화이트 / Q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 · 가격 확인 2026-12-20 08:08 KST</p>
+    <p class="pprice"><strong>47,900</strong><span class="won">원</span> <s>176,100원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDwAGsbpQ" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article></div>
+    <p class="empty" data-empty hidden>가성비 추천 상품이 아직 없습니다.</p>
+  </section>
+
+  <section id="view-popular" class="view" hidden>
+    <header class="view-head">
+      <h2 class="view-title">인기 상품</h2>
+      <p class="view-desc">추천 편성·클릭·리뷰 순으로 정리한 인기 상품입니다. 품절 상품은 빠집니다.</p>
+    </header>
+    <div class="cards"><article class="pcard" data-key="d1p7" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="7" data-stock="in_stock" data-price="13500" data-search="인룸 플레인 소프트 러그 인룸 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">7</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">인룸 플레인 소프트 러그</h3>
+    <p class="pmeta">인룸 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (31,522)</span> · 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>13,500</strong><span class="won">원</span> <s>20,000원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDH2gSw4y" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p2" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="2" data-stock="in_stock" data-price="47900" data-search="라뽐므 노르빅 호텔식 차렵이불 세트 라뽐므 색상 어반화이트 / q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">2</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라뽐므 노르빅 호텔식 차렵이불 세트</h3>
+    <p class="pmeta">라뽐므 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (14,352)</span> · 색상 어반화이트 / Q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 · 가격 확인 2026-12-20 08:08 KST</p>
+    <p class="pprice"><strong>47,900</strong><span class="won">원</span> <s>176,100원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDwAGsbpQ" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p3" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="3" data-stock="in_stock" data-price="6000" data-search="루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 kgp-003 루아즈 kgp-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · usb 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">3</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 KGP-003</h3>
+    <p class="pmeta">루아즈 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,980)</span> · KGP-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · USB 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>6,000</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDzjNcSAe" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p5" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="5" data-stock="in_stock" data-price="24990" data-search="코멧 무드 플로어 인테리어 장스탠드 + led전구 세트 코멧 화이트 / 전구색 led 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8w led 포함 · kc 인증 ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000k 간접광을 만든다. 요금 부담 없는 2.5만 원대. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">5</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">코멧 무드 플로어 인테리어 장스탠드 + LED전구 세트</h3>
+    <p class="pmeta">코멧 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,954)</span> · 화이트 / 전구색 LED 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8W LED 포함 · KC 인증 · 가격 확인 2026-12-20 08:06 KST</p>
+    <p class="pprice"><strong>24,990</strong><span class="won">원</span> <s>38,000원</s></p>
+    <p class="preason"><span>백실장</span> ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000K 간접광을 만든다. 요금 부담 없는 2.5만 원대.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDCeO8tX2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p6" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="6" data-stock="in_stock" data-price="6800" data-search="라멜리 차광률99.9% 붙이는 암막커튼 무타공 라멜리 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">6</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라멜리 차광률99.9% 붙이는 암막커튼 무타공</h3>
+    <p class="pmeta">라멜리 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (2,038)</span> · 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>6,800</strong><span class="won">원</span> <s>24,900원</s></p>
+    <p class="preason"><span>백실장</span> 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDFfaNnj2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p1" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="실속형" data-pin="1" data-stock="in_stock" data-price="229000" data-search="퍼리든 엔클라 led 3단 서랍 침대 프레임 단품 방문설치 퍼리든 색상 오크 / 사이즈 퀸(q) · q(1540 x 2155 x 1000 mm) · 헤드 있음 · 상판높이 240mm · 매트리스 별도구매 · 방문설치 호텔식 무드의 중심이 되는 오크 원목 톤 프레임. 헤드보드 led 조명 + 3단 서랍 수납으로 조명·수납 두 가지를 한 번에 해결. 상품평 2,017개, &#x27;1,000명 이상 만족&#x27; 표시. 침실, 실속형 침실 실속형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">1</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">실속형</span></div>
+    <h3 class="pname">퍼리든 엔클라 LED 3단 서랍 침대 프레임 단품 방문설치</h3>
+    <p class="pmeta">퍼리든 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (2,017)</span> · 색상 오크 / 사이즈 퀸(Q) · Q(1540 x 2155 x 1000 mm) · 헤드 있음 · 상판높이 240mm · 매트리스 별도구매 · 방문설치 · 가격 확인 2026-12-20 08:08 KST</p>
+    <p class="pprice"><strong>229,000</strong><span class="won">원</span> <s>389,000원</s></p>
+    <p class="preason"><span>백실장</span> 호텔식 무드의 중심이 되는 오크 원목 톤 프레임. 헤드보드 LED 조명 + 3단 서랍 수납으로 조명·수납 두 가지를 한 번에 해결. 상품평 2,017개, &#x27;1,000명 이상 만족&#x27; 표시.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDraf2sMK" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p4" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="4" data-stock="in_stock" data-price="9900" data-search="블레오 리모컨 침대 헤드 히든 간접 줄 조명 블레오 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">4</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">블레오 리모컨 침대 헤드 히든 간접 줄 조명</h3>
+    <p class="pmeta">블레오 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (258)</span> · 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>9,900</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCCy3dCa4a" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p8" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="프리미엄형" data-pin="8" data-stock="in_stock" data-price="768000" data-search="쏠앤까사 스텔라 고무나무 원목 평상형 조명 호텔형 침대프레임 ss q/k lk 쏠앤까사 사이즈 퀸 / 색상 2. 협탁 1개 포함 (프레임만 옵션은 599,000원 표시) · 고무나무 원목(월넛도장) · 갤럭시 패브릭 · 센서 조명 · usb포트 · 무선충전 · 2150 × 1630mm(퀸) 호텔 스위트룸 톤의 고무나무 원목 평상형 프레임. 헤드 센서 조명·usb 포트·무선충전 내장. 더 넓은 침실(신혼·입주)용 업그레이드 옵션. 침실, 프리미엄형 침실 프리미엄형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">8</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">프리미엄형</span></div>
+    <h3 class="pname">쏠앤까사 스텔라 고무나무 원목 평상형 조명 호텔형 침대프레임 SS Q/K LK</h3>
+    <p class="pmeta">쏠앤까사 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (99)</span> · 사이즈 퀸 / 색상 2. 협탁 1개 포함 (프레임만 옵션은 599,000원 표시) · 고무나무 원목(월넛도장) · 갤럭시 패브릭 · 센서 조명 · USB포트 · 무선충전 · 2150 × 1630mm(퀸) · 가격 확인 2026-12-20 08:09 KST</p>
+    <p class="pprice"><strong>768,000</strong><span class="won">원</span> <s>2,046,000원</s></p>
+    <p class="preason"><span>백실장</span> 호텔 스위트룸 톤의 고무나무 원목 평상형 프레임. 헤드 센서 조명·USB 포트·무선충전 내장. 더 넓은 침실(신혼·입주)용 업그레이드 옵션.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDKYBJRkq" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article></div>
+    <p class="empty" data-empty hidden>인기 상품이 아직 없습니다.</p>
+  </section>
+
+  <section id="view-recent" class="view" hidden>
+    <header class="view-head">
+      <h2 class="view-title">최근 등록 상품</h2>
+      <p class="view-desc">새로 등록된 공간의 상품부터 보여드립니다.</p>
+    </header>
+    <div class="cards"><article class="pcard" data-key="d1p1" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="실속형" data-pin="1" data-stock="in_stock" data-price="229000" data-search="퍼리든 엔클라 led 3단 서랍 침대 프레임 단품 방문설치 퍼리든 색상 오크 / 사이즈 퀸(q) · q(1540 x 2155 x 1000 mm) · 헤드 있음 · 상판높이 240mm · 매트리스 별도구매 · 방문설치 호텔식 무드의 중심이 되는 오크 원목 톤 프레임. 헤드보드 led 조명 + 3단 서랍 수납으로 조명·수납 두 가지를 한 번에 해결. 상품평 2,017개, &#x27;1,000명 이상 만족&#x27; 표시. 침실, 실속형 침실 실속형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">1</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">실속형</span></div>
+    <h3 class="pname">퍼리든 엔클라 LED 3단 서랍 침대 프레임 단품 방문설치</h3>
+    <p class="pmeta">퍼리든 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (2,017)</span> · 색상 오크 / 사이즈 퀸(Q) · Q(1540 x 2155 x 1000 mm) · 헤드 있음 · 상판높이 240mm · 매트리스 별도구매 · 방문설치 · 가격 확인 2026-12-20 08:08 KST</p>
+    <p class="pprice"><strong>229,000</strong><span class="won">원</span> <s>389,000원</s></p>
+    <p class="preason"><span>백실장</span> 호텔식 무드의 중심이 되는 오크 원목 톤 프레임. 헤드보드 LED 조명 + 3단 서랍 수납으로 조명·수납 두 가지를 한 번에 해결. 상품평 2,017개, &#x27;1,000명 이상 만족&#x27; 표시.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDraf2sMK" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p2" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="2" data-stock="in_stock" data-price="47900" data-search="라뽐므 노르빅 호텔식 차렵이불 세트 라뽐므 색상 어반화이트 / q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">2</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라뽐므 노르빅 호텔식 차렵이불 세트</h3>
+    <p class="pmeta">라뽐므 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (14,352)</span> · 색상 어반화이트 / Q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 · 가격 확인 2026-12-20 08:08 KST</p>
+    <p class="pprice"><strong>47,900</strong><span class="won">원</span> <s>176,100원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDwAGsbpQ" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p3" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="3" data-stock="in_stock" data-price="6000" data-search="루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 kgp-003 루아즈 kgp-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · usb 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">3</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 KGP-003</h3>
+    <p class="pmeta">루아즈 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,980)</span> · KGP-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · USB 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>6,000</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDzjNcSAe" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p4" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="4" data-stock="in_stock" data-price="9900" data-search="블레오 리모컨 침대 헤드 히든 간접 줄 조명 블레오 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">4</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">블레오 리모컨 침대 헤드 히든 간접 줄 조명</h3>
+    <p class="pmeta">블레오 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (258)</span> · 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>9,900</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCCy3dCa4a" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p5" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="5" data-stock="in_stock" data-price="24990" data-search="코멧 무드 플로어 인테리어 장스탠드 + led전구 세트 코멧 화이트 / 전구색 led 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8w led 포함 · kc 인증 ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000k 간접광을 만든다. 요금 부담 없는 2.5만 원대. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">5</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">코멧 무드 플로어 인테리어 장스탠드 + LED전구 세트</h3>
+    <p class="pmeta">코멧 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,954)</span> · 화이트 / 전구색 LED 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8W LED 포함 · KC 인증 · 가격 확인 2026-12-20 08:06 KST</p>
+    <p class="pprice"><strong>24,990</strong><span class="won">원</span> <s>38,000원</s></p>
+    <p class="preason"><span>백실장</span> ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000K 간접광을 만든다. 요금 부담 없는 2.5만 원대.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDCeO8tX2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p6" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="6" data-stock="in_stock" data-price="6800" data-search="라멜리 차광률99.9% 붙이는 암막커튼 무타공 라멜리 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">6</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라멜리 차광률99.9% 붙이는 암막커튼 무타공</h3>
+    <p class="pmeta">라멜리 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (2,038)</span> · 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>6,800</strong><span class="won">원</span> <s>24,900원</s></p>
+    <p class="preason"><span>백실장</span> 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDFfaNnj2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p7" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="7" data-stock="in_stock" data-price="13500" data-search="인룸 플레인 소프트 러그 인룸 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">7</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">인룸 플레인 소프트 러그</h3>
+    <p class="pmeta">인룸 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (31,522)</span> · 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>13,500</strong><span class="won">원</span> <s>20,000원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDH2gSw4y" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p8" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="프리미엄형" data-pin="8" data-stock="in_stock" data-price="768000" data-search="쏠앤까사 스텔라 고무나무 원목 평상형 조명 호텔형 침대프레임 ss q/k lk 쏠앤까사 사이즈 퀸 / 색상 2. 협탁 1개 포함 (프레임만 옵션은 599,000원 표시) · 고무나무 원목(월넛도장) · 갤럭시 패브릭 · 센서 조명 · usb포트 · 무선충전 · 2150 × 1630mm(퀸) 호텔 스위트룸 톤의 고무나무 원목 평상형 프레임. 헤드 센서 조명·usb 포트·무선충전 내장. 더 넓은 침실(신혼·입주)용 업그레이드 옵션. 침실, 프리미엄형 침실 프리미엄형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">8</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">프리미엄형</span></div>
+    <h3 class="pname">쏠앤까사 스텔라 고무나무 원목 평상형 조명 호텔형 침대프레임 SS Q/K LK</h3>
+    <p class="pmeta">쏠앤까사 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (99)</span> · 사이즈 퀸 / 색상 2. 협탁 1개 포함 (프레임만 옵션은 599,000원 표시) · 고무나무 원목(월넛도장) · 갤럭시 패브릭 · 센서 조명 · USB포트 · 무선충전 · 2150 × 1630mm(퀸) · 가격 확인 2026-12-20 08:09 KST</p>
+    <p class="pprice"><strong>768,000</strong><span class="won">원</span> <s>2,046,000원</s></p>
+    <p class="preason"><span>백실장</span> 호텔 스위트룸 톤의 고무나무 원목 평상형 프레임. 헤드 센서 조명·USB 포트·무선충전 내장. 더 넓은 침실(신혼·입주)용 업그레이드 옵션.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDKYBJRkq" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article></div>
+    <p class="empty" data-empty hidden>최근 등록 상품이 아직 없습니다.</p>
+  </section>
+
+  <section id="view-all" class="view" hidden>
+    <header class="view-head">
+      <h2 class="view-title">공간별 전체 상품 보기</h2>
+      <p class="view-desc">공간별로 모든 상품을 모았습니다. 품절 상품은 품절 표시와 함께 남습니다.</p>
+      <label class="selwrap">
+        <select id="allDateFilter" aria-label="날짜 선택">
+          <option value="all">전체 날짜</option>
+          <option value="2026-12-20">2026.12.20 (일) · 침실</option>
+        </select>
+        <svg class="glyph selchev" aria-hidden="true" width="18" height="18"><use href="#glyph-chevron-down"></use></svg>
+      </label>
+    </header>
+    <section class="spacegroup" data-space="침실"><h2 class="group-title"><img class="catpic" src="_platform/pictures/bed.png" alt="" width="32" height="32"><span>침실</span></h2><p class="view-note">8개 상품</p><div class="cards"><article class="pcard" data-key="d1p1" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="실속형" data-pin="1" data-stock="in_stock" data-price="229000" data-search="퍼리든 엔클라 led 3단 서랍 침대 프레임 단품 방문설치 퍼리든 색상 오크 / 사이즈 퀸(q) · q(1540 x 2155 x 1000 mm) · 헤드 있음 · 상판높이 240mm · 매트리스 별도구매 · 방문설치 호텔식 무드의 중심이 되는 오크 원목 톤 프레임. 헤드보드 led 조명 + 3단 서랍 수납으로 조명·수납 두 가지를 한 번에 해결. 상품평 2,017개, &#x27;1,000명 이상 만족&#x27; 표시. 침실, 실속형 침실 실속형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">1</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">실속형</span></div>
+    <h3 class="pname">퍼리든 엔클라 LED 3단 서랍 침대 프레임 단품 방문설치</h3>
+    <p class="pmeta">퍼리든 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (2,017)</span> · 색상 오크 / 사이즈 퀸(Q) · Q(1540 x 2155 x 1000 mm) · 헤드 있음 · 상판높이 240mm · 매트리스 별도구매 · 방문설치 · 가격 확인 2026-12-20 08:08 KST</p>
+    <p class="pprice"><strong>229,000</strong><span class="won">원</span> <s>389,000원</s></p>
+    <p class="preason"><span>백실장</span> 호텔식 무드의 중심이 되는 오크 원목 톤 프레임. 헤드보드 LED 조명 + 3단 서랍 수납으로 조명·수납 두 가지를 한 번에 해결. 상품평 2,017개, &#x27;1,000명 이상 만족&#x27; 표시.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDraf2sMK" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p2" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="2" data-stock="in_stock" data-price="47900" data-search="라뽐므 노르빅 호텔식 차렵이불 세트 라뽐므 색상 어반화이트 / q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">2</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라뽐므 노르빅 호텔식 차렵이불 세트</h3>
+    <p class="pmeta">라뽐므 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (14,352)</span> · 색상 어반화이트 / Q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 · 가격 확인 2026-12-20 08:08 KST</p>
+    <p class="pprice"><strong>47,900</strong><span class="won">원</span> <s>176,100원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDwAGsbpQ" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p3" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="3" data-stock="in_stock" data-price="6000" data-search="루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 kgp-003 루아즈 kgp-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · usb 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">3</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 KGP-003</h3>
+    <p class="pmeta">루아즈 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,980)</span> · KGP-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · USB 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>6,000</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDzjNcSAe" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p4" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="4" data-stock="in_stock" data-price="9900" data-search="블레오 리모컨 침대 헤드 히든 간접 줄 조명 블레오 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">4</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">블레오 리모컨 침대 헤드 히든 간접 줄 조명</h3>
+    <p class="pmeta">블레오 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (258)</span> · 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>9,900</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCCy3dCa4a" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p5" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="5" data-stock="in_stock" data-price="24990" data-search="코멧 무드 플로어 인테리어 장스탠드 + led전구 세트 코멧 화이트 / 전구색 led 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8w led 포함 · kc 인증 ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000k 간접광을 만든다. 요금 부담 없는 2.5만 원대. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">5</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">코멧 무드 플로어 인테리어 장스탠드 + LED전구 세트</h3>
+    <p class="pmeta">코멧 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,954)</span> · 화이트 / 전구색 LED 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8W LED 포함 · KC 인증 · 가격 확인 2026-12-20 08:06 KST</p>
+    <p class="pprice"><strong>24,990</strong><span class="won">원</span> <s>38,000원</s></p>
+    <p class="preason"><span>백실장</span> ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000K 간접광을 만든다. 요금 부담 없는 2.5만 원대.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDCeO8tX2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p6" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="6" data-stock="in_stock" data-price="6800" data-search="라멜리 차광률99.9% 붙이는 암막커튼 무타공 라멜리 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">6</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라멜리 차광률99.9% 붙이는 암막커튼 무타공</h3>
+    <p class="pmeta">라멜리 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (2,038)</span> · 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>6,800</strong><span class="won">원</span> <s>24,900원</s></p>
+    <p class="preason"><span>백실장</span> 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDFfaNnj2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p7" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="7" data-stock="in_stock" data-price="13500" data-search="인룸 플레인 소프트 러그 인룸 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">7</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">인룸 플레인 소프트 러그</h3>
+    <p class="pmeta">인룸 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (31,522)</span> · 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>13,500</strong><span class="won">원</span> <s>20,000원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDH2gSw4y" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p8" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="프리미엄형" data-pin="8" data-stock="in_stock" data-price="768000" data-search="쏠앤까사 스텔라 고무나무 원목 평상형 조명 호텔형 침대프레임 ss q/k lk 쏠앤까사 사이즈 퀸 / 색상 2. 협탁 1개 포함 (프레임만 옵션은 599,000원 표시) · 고무나무 원목(월넛도장) · 갤럭시 패브릭 · 센서 조명 · usb포트 · 무선충전 · 2150 × 1630mm(퀸) 호텔 스위트룸 톤의 고무나무 원목 평상형 프레임. 헤드 센서 조명·usb 포트·무선충전 내장. 더 넓은 침실(신혼·입주)용 업그레이드 옵션. 침실, 프리미엄형 침실 프리미엄형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">8</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">프리미엄형</span></div>
+    <h3 class="pname">쏠앤까사 스텔라 고무나무 원목 평상형 조명 호텔형 침대프레임 SS Q/K LK</h3>
+    <p class="pmeta">쏠앤까사 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (99)</span> · 사이즈 퀸 / 색상 2. 협탁 1개 포함 (프레임만 옵션은 599,000원 표시) · 고무나무 원목(월넛도장) · 갤럭시 패브릭 · 센서 조명 · USB포트 · 무선충전 · 2150 × 1630mm(퀸) · 가격 확인 2026-12-20 08:09 KST</p>
+    <p class="pprice"><strong>768,000</strong><span class="won">원</span> <s>2,046,000원</s></p>
+    <p class="preason"><span>백실장</span> 호텔 스위트룸 톤의 고무나무 원목 평상형 프레임. 헤드 센서 조명·USB 포트·무선충전 내장. 더 넓은 침실(신혼·입주)용 업그레이드 옵션.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDKYBJRkq" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article></div></section>
+    <p class="empty" data-empty hidden>이 날짜에 해당하는 상품이 없습니다.</p>
+  </section>
+
+  <section id="view-search" class="view" hidden>
+    <header class="view-head">
+      <h2 class="view-title">검색</h2>
+      <p class="view-desc">공간·상품명·키워드로 찾아보세요. 예: 무드등, 침실, 수납</p>
+      <div class="searchbox">
+        <svg class="glyph" aria-hidden="true" width="20" height="20"><use href="#glyph-search"></use></svg>
+        <input id="searchInput" type="search" placeholder="상품명·공간·키워드 검색" autocomplete="off" enterkeyhint="search">
+      </div>
+      <p class="view-note" id="searchCount"></p>
+    </header>
+    <div class="cards" id="searchPool"><article class="pcard" data-key="d1p1" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="실속형" data-pin="1" data-stock="in_stock" data-price="229000" data-search="퍼리든 엔클라 led 3단 서랍 침대 프레임 단품 방문설치 퍼리든 색상 오크 / 사이즈 퀸(q) · q(1540 x 2155 x 1000 mm) · 헤드 있음 · 상판높이 240mm · 매트리스 별도구매 · 방문설치 호텔식 무드의 중심이 되는 오크 원목 톤 프레임. 헤드보드 led 조명 + 3단 서랍 수납으로 조명·수납 두 가지를 한 번에 해결. 상품평 2,017개, &#x27;1,000명 이상 만족&#x27; 표시. 침실, 실속형 침실 실속형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">1</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">실속형</span></div>
+    <h3 class="pname">퍼리든 엔클라 LED 3단 서랍 침대 프레임 단품 방문설치</h3>
+    <p class="pmeta">퍼리든 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (2,017)</span> · 색상 오크 / 사이즈 퀸(Q) · Q(1540 x 2155 x 1000 mm) · 헤드 있음 · 상판높이 240mm · 매트리스 별도구매 · 방문설치 · 가격 확인 2026-12-20 08:08 KST</p>
+    <p class="pprice"><strong>229,000</strong><span class="won">원</span> <s>389,000원</s></p>
+    <p class="preason"><span>백실장</span> 호텔식 무드의 중심이 되는 오크 원목 톤 프레임. 헤드보드 LED 조명 + 3단 서랍 수납으로 조명·수납 두 가지를 한 번에 해결. 상품평 2,017개, &#x27;1,000명 이상 만족&#x27; 표시.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDraf2sMK" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p2" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="2" data-stock="in_stock" data-price="47900" data-search="라뽐므 노르빅 호텔식 차렵이불 세트 라뽐므 색상 어반화이트 / q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">2</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라뽐므 노르빅 호텔식 차렵이불 세트</h3>
+    <p class="pmeta">라뽐므 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (14,352)</span> · 색상 어반화이트 / Q(퀸) × 이불+베개커버 세트 · 퀸 · 이불+베개커버 세트(패드/커버 미포함) · 화이트계열 · 단색(무지) · 베개커버포함 · 가격 확인 2026-12-20 08:08 KST</p>
+    <p class="pprice"><strong>47,900</strong><span class="won">원</span> <s>176,100원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 14,352개·&#x27;1만명 이상 만족&#x27; 표시. 어반화이트 호텔식 차렵이불로 침실 톤을 맞춘다. 쿠폰 적용 시 45,900원.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDwAGsbpQ" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p3" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="3" data-stock="in_stock" data-price="6000" data-search="루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 kgp-003 루아즈 kgp-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · usb 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">3</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">루아즈 패브릭 수유등 단스탠드 무드등 취침등 조명 KGP-003</h3>
+    <p class="pmeta">루아즈 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,980)</span> · KGP-003 / 혼합색상(패브릭 갓) · 전구색 · 패브릭 갓 단스탠드 · USB 전원 · 전구색 · 터치 밝기조절(상세 표기 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>6,000</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 6,000원에 ★5.0·상품평 2,980개. 협탁 위 수면 무드등으로 호텔 감성의 마지막 1%를 채운다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDzjNcSAe" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p4" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="4" data-stock="in_stock" data-price="9900" data-search="블레오 리모컨 침대 헤드 히든 간접 줄 조명 블레오 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">4</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">블레오 리모컨 침대 헤드 히든 간접 줄 조명</h3>
+    <p class="pmeta">블레오 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (258)</span> · 웜옐로우 / 길이 1m (2m 14,900원 · 3m 19,900원) · 리모컨 포함 히든 간접 줄조명 · 웜옐로우 · 1m(가격 기준) · 가격 확인 2026-12-20 08:05 KST</p>
+    <p class="pprice"><strong>9,900</strong><span class="won">원</span></p>
+    <p class="preason"><span>백실장</span> 헤드보드 뒤에 숨겨 빛만 흐르게 하는 &#x27;호텔 헤드 간접조명&#x27;. 리모컨으로 켜고 끈다. ★5.0.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCCy3dCa4a" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p5" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="5" data-stock="in_stock" data-price="24990" data-search="코멧 무드 플로어 인테리어 장스탠드 + led전구 세트 코멧 화이트 / 전구색 led 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8w led 포함 · kc 인증 ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000k 간접광을 만든다. 요금 부담 없는 2.5만 원대. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">5</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">코멧 무드 플로어 인테리어 장스탠드 + LED전구 세트</h3>
+    <p class="pmeta">코멧 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (2,954)</span> · 화이트 / 전구색 LED 전구 포함(리모컨 미포함) · 스탠드형 · 코드 전원 · 전구색 8W LED 포함 · KC 인증 · 가격 확인 2026-12-20 08:06 KST</p>
+    <p class="pprice"><strong>24,990</strong><span class="won">원</span> <s>38,000원</s></p>
+    <p class="preason"><span>백실장</span> ★5.0·상품평 2,954개. 창가/커튼 옆에 세워 벽을 타고 퍼지는 3000K 간접광을 만든다. 요금 부담 없는 2.5만 원대.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDCeO8tX2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p6" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="6" data-stock="in_stock" data-price="6800" data-search="라멜리 차광률99.9% 붙이는 암막커튼 무타공 라멜리 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">6</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">라멜리 차광률99.9% 붙이는 암막커튼 무타공</h3>
+    <p class="pmeta">라멜리 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (2,038)</span> · 70*120 / 블랙 (벨크로형) · 벨크로형(붙이는) · 폴리에스테르 · 사계절용 · 고정끈 포함 · 차광률 99.9% 표기 · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>6,800</strong><span class="won">원</span> <s>24,900원</s></p>
+    <p class="preason"><span>백실장</span> 못 없이 붙이는 무타공 암막커튼. 임대·전세 세입자도 가능하고, 겨울 밤 창가의 냉기와 외부 시선을 막는다. 블랙이 화이트 침구·오크 프레임의 대비 포인트.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDFfaNnj2" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p7" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="가성비형" data-pin="7" data-stock="in_stock" data-price="13500" data-search="인룸 플레인 소프트 러그 인룸 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다. 침실, 가성비형 침실 가성비형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">7</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">가성비형</span></div>
+    <h3 class="pname">인룸 플레인 소프트 러그</h3>
+    <p class="pmeta">인룸 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>4.5 (31,522)</span> · 그레이 / 100 x 150 cm · 폴리에스테르 · 미끄럼방지 · 세탁기 사용 가능 · 가로 150cm · 가격 확인 2026-12-20 08:07 KST</p>
+    <p class="pprice"><strong>13,500</strong><span class="won">원</span> <s>20,000원</s></p>
+    <p class="preason"><span>백실장</span> 상품평 31,522개. 침대 옆 100×150cm 웜그레이 러그로 겨울 침실의 차가운 바닥감을 덮는다.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDH2gSw4y" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article>
+<article class="pcard" data-key="d1p8" data-day="1" data-date="2026-12-20" data-space="침실" data-tier="프리미엄형" data-pin="8" data-stock="in_stock" data-price="768000" data-search="쏠앤까사 스텔라 고무나무 원목 평상형 조명 호텔형 침대프레임 ss q/k lk 쏠앤까사 사이즈 퀸 / 색상 2. 협탁 1개 포함 (프레임만 옵션은 599,000원 표시) · 고무나무 원목(월넛도장) · 갤럭시 패브릭 · 센서 조명 · usb포트 · 무선충전 · 2150 × 1630mm(퀸) 호텔 스위트룸 톤의 고무나무 원목 평상형 프레임. 헤드 센서 조명·usb 포트·무선충전 내장. 더 넓은 침실(신혼·입주)용 업그레이드 옵션. 침실, 프리미엄형 침실 프리미엄형 조명 끄고 켜는 순간 호텔이 되는 겨울 침실 침실 day 1">
+  <div class="pnum" aria-hidden="true">8</div>
+  
+  <div class="pbody">
+    <div class="ptags"><span class="tag">프리미엄형</span></div>
+    <h3 class="pname">쏠앤까사 스텔라 고무나무 원목 평상형 조명 호텔형 침대프레임 SS Q/K LK</h3>
+    <p class="pmeta">쏠앤까사 · <span class="rate"><svg class="glyph star" aria-hidden="true" width="13" height="13"><use href="#glyph-star"></use></svg>5.0 (99)</span> · 사이즈 퀸 / 색상 2. 협탁 1개 포함 (프레임만 옵션은 599,000원 표시) · 고무나무 원목(월넛도장) · 갤럭시 패브릭 · 센서 조명 · USB포트 · 무선충전 · 2150 × 1630mm(퀸) · 가격 확인 2026-12-20 08:09 KST</p>
+    <p class="pprice"><strong>768,000</strong><span class="won">원</span> <s>2,046,000원</s></p>
+    <p class="preason"><span>백실장</span> 호텔 스위트룸 톤의 고무나무 원목 평상형 프레임. 헤드 센서 조명·USB 포트·무선충전 내장. 더 넓은 침실(신혼·입주)용 업그레이드 옵션.</p>
+    <div class="pact"><a class="buy" href="https://link.coupang.com/a/jCDKYBJRkq" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 구매하기</a><span class="buy-hint">쿠팡 파트너스 제휴 링크</span></div>
+  </div>
+</article></div>
+    <p class="empty" id="searchEmpty" hidden>검색 결과가 없습니다. 다른 키워드로 찾아보세요.</p>
+  </section>
+
+</main>
+
+<section class="policy" id="policy">
+  <h2 class="policy-title">광고 고지 · 개인정보 처리 안내</h2>
+  <ul>
+    <li>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</li>
+    <li>가격·재고·옵션·배송 조건은 쿠팡 판매 페이지 기준이며 확인 시점에 따라 달라질 수 있습니다. 상품 카드의 가격 확인 시점을 함께 봐 주세요.</li>
+    <li>공간 이미지에는 AI 연출 이미지가 포함될 수 있으며 실제 공간·상품과 다를 수 있습니다.</li>
+    <li>이 페이지는 회원가입·로그인 없이 즉시 열람할 수 있고, 페이지 자체는 이용자의 개인정보를 수집·저장하지 않습니다. 상품 구매와 결제는 쿠팡에서 이루어지며 <a href="https://privacy.coupang.com/ko/center/coupang/">쿠팡 개인정보 처리방침</a>이 적용됩니다.</li>
+    <li>제휴 링크가 발급되기 전 등록된 상품은 일반 상품 링크로 안내하며, 제휴 링크처럼 표시하지 않습니다.</li>
+  </ul>
+  <p class="foot">ROOM PICK · 오늘의 공간연구소 · 인테리어 실무 13년차 백실장</p>
+</section>
+
+</div>
+<script>
+(function () {
+  var state = { view: 'today', date: null, price: 'all', allDate: 'all', q: '' };
+  var articles = Array.prototype.slice.call(document.querySelectorAll('#days-pool .day'));
+  var latestDate = "2026-12-20";
+  state.date = latestDate;
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('#viewTabs .tab'));
+  var dateChips = Array.prototype.slice.call(document.querySelectorAll('#dateStrip .datechip'));
+  var priceChips = Array.prototype.slice.call(document.querySelectorAll('#priceFilter .chip'));
+  var sections = {
+    days: document.getElementById('view-days'),
+    budget: document.getElementById('view-budget'),
+    popular: document.getElementById('view-popular'),
+    recent: document.getElementById('view-recent'),
+    all: document.getElementById('view-all'),
+    search: document.getElementById('view-search')
+  };
+  var weekHead = document.getElementById('weekHead');
+  var dateStrip = document.getElementById('dateStrip');
+  var daysNote = document.getElementById('daysNote');
+  var daysEmpty = document.getElementById('daysEmpty');
+  var weekDesc = document.getElementById('weekDesc');
+  var allDateFilter = document.getElementById('allDateFilter');
+  var searchInput = document.getElementById('searchInput');
+  var searchCount = document.getElementById('searchCount');
+  var searchPool = document.getElementById('searchPool');
+  var searchEmpty = document.getElementById('searchEmpty');
+
+  function addDays(iso, delta) {
+    var p = iso.split('-');
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    d.setUTCDate(d.getUTCDate() + delta);
+    return d.toISOString().slice(0, 10);
+  }
+  function shortDate(iso) { return iso.slice(5, 7) + '.' + iso.slice(8, 10); }
+  function spaceOfView(v) { return v.indexOf('cat-') === 0 ? v.slice(4) : null; }
+
+  function setActiveTab(view) {
+    tabs.forEach(function (t) { t.classList.toggle('is-on', t.dataset.view === view); });
+  }
+  function setActiveDate(date) {
+    dateChips.forEach(function (c) { c.classList.toggle('is-on', c.dataset.gotoDate === date); });
+  }
+
+  function applyView() {
+    var v = state.view;
+    var isDayView = (v === 'today' || v === 'week' || v.indexOf('cat-') === 0);
+    sections.days.hidden = !isDayView;
+    sections.budget.hidden = v !== 'budget';
+    sections.popular.hidden = v !== 'popular';
+    sections.recent.hidden = v !== 'recent';
+    sections.all.hidden = v !== 'all';
+    sections.search.hidden = v !== 'search';
+    dateStrip.hidden = v !== 'today';
+    weekHead.hidden = v !== 'week';
+
+    if (isDayView) {
+      var space = spaceOfView(v);
+      var weekFrom = latestDate ? addDays(latestDate, -6) : '';
+      var shown = 0;
+      articles.forEach(function (a) {
+        var show = false;
+        if (v === 'today') show = (a.dataset.date === state.date);
+        else if (v === 'week') show = (a.dataset.date >= weekFrom && a.dataset.date <= latestDate);
+        else if (space) show = (a.dataset.space === space);
+        a.hidden = !show;
+        if (show) shown++;
+      });
+      if (v === 'today') {
+        daysNote.textContent = state.date ? (state.date + ' 게시글') : '';
+        weekHead.hidden = true;
+      } else if (v === 'week') {
+        daysNote.textContent = '';
+        weekDesc.textContent = '최근 7일(' + shortDate(weekFrom) + ' ~ ' + shortDate(latestDate) + ')에 올라온 공간입니다.';
+      } else if (space) {
+        daysNote.textContent = '공간: ' + space;
+      }
+      daysEmpty.hidden = shown > 0;
+    }
+    applyFilters();
+  }
+
+  function applyFilters() {
+    var v = state.view;
+    var q = state.q;
+    document.querySelectorAll('.pcard').forEach(function (card) {
+      var ok = true;
+      if (state.price !== 'all' && card.dataset.tier !== state.price) ok = false;
+      if (v === 'search' && q && card.dataset.search.indexOf(q) === -1) ok = false;
+      if (v === 'all' && state.allDate !== 'all' && card.dataset.date !== state.allDate) ok = false;
+      card.classList.toggle('is-hide', !ok);
+    });
+    refreshEmptyStates();
+  }
+
+  function visibleCards(container) {
+    return Array.prototype.slice.call(container.querySelectorAll('.pcard')).filter(function (c) {
+      return !c.classList.contains('is-hide');
+    });
+  }
+
+  function refreshEmptyStates() {
+    ['budget', 'popular', 'recent', 'all', 'search'].forEach(function (key) {
+      var sec = sections[key];
+      if (!sec) return;
+      var empty = sec.querySelector('[data-empty]');
+      if (!empty) return;
+      var vc = visibleCards(sec);
+      empty.hidden = vc.length > 0;
+    });
+    if (state.view === 'search') {
+      var vc = visibleCards(searchPool);
+      searchCount.textContent = state.q ? ('"' + state.q + '" 검색 결과 ' + vc.length + '개') : ('전체 상품 ' + vc.length + '개');
+      searchEmpty.hidden = vc.length > 0;
+    }
+  }
+
+  function goView(view) {
+    state.view = view;
+    if (view.indexOf('cat-') === 0) {
+      // 공간 탭은 날짜 필터 없이 전체 날짜 표시
+    }
+    setActiveTab(view);
+    applyView();
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      goView(t.dataset.view);
+      window.scrollTo({ top: Math.max(0, document.querySelector('.pricebar').offsetTop - 8), behavior: 'smooth' });
+    });
+  });
+
+  dateChips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.date = c.dataset.gotoDate;
+      setActiveDate(state.date);
+      goView('today');
+      window.scrollTo({ top: Math.max(0, document.querySelector('.pricebar').offsetTop - 8), behavior: 'smooth' });
+    });
+  });
+
+  priceChips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.price = c.dataset.price;
+      priceChips.forEach(function (x) { x.classList.toggle('is-on', x === c); });
+      applyFilters();
+    });
+  });
+
+  if (allDateFilter) {
+    allDateFilter.addEventListener('change', function () {
+      state.allDate = allDateFilter.value;
+      applyFilters();
+    });
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      state.q = searchInput.value.trim().toLowerCase();
+      applyFilters();
+    });
+  }
+
+  // 번호 핀 → 해당 상품 카드로 이동 + 강조
+  document.addEventListener('click', function (ev) {
+    var pin = ev.target.closest ? ev.target.closest('.pin') : null;
+    if (!pin) return;
+    var key = pin.dataset.key;
+    var art = pin.closest('.day');
+    if (!art) return;
+    var card = art.querySelector('.pcard[data-key="' + key + '"]');
+    if (!card) return;
+    // 가격 필터 때문에 숨겨진 상품이면 필터를 풀고 보여준다
+    if (card.classList.contains('is-hide')) {
+      state.price = 'all';
+      priceChips.forEach(function (x) { x.classList.toggle('is-on', x.dataset.price === 'all'); });
+      applyFilters();
+    }
+    art.querySelectorAll('.pin.is-on').forEach(function (p) { p.classList.remove('is-on'); });
+    pin.classList.add('is-on');
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.add('is-peek');
+    window.setTimeout(function () { card.classList.remove('is-peek'); }, 1900);
+  });
+
+  setActiveDate(state.date);
+  applyView();
+})();
+</script>
+</body>
+</html>
